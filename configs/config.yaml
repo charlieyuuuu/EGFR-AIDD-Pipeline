@@ -1,0 +1,40 @@
+# EGFR-AIDD-Pipeline 全局配置
+# 所有路径均相对于项目根目录
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  results: "results"
+  logs: "logs"
+
+docking:
+  vina_path: "vina"
+  exhaustiveness: 8
+  num_modes: 9
+  grid_center: [10.0, 20.0, 30.0]   # TODO: 替换为你 EGFR 实际格点中心
+  grid_size: [20, 20, 20]           # TODO: 替换为你 EGFR 实际格点大小
+  max_mw: 500
+  max_logp: 5.0
+  top_n: 50
+
+qsar:
+  n_bits: 2048
+  radius: 2
+  n_estimators: 500
+  random_seed: 42
+  test_size: 0.2
+
+md:
+  duration_ns: 100
+  forcefield: "amber14-all"
+  rmsd_selection: "protein and not hydrogen"
+  gpu_acceleration: true
+
+mmpbsa:
+  gmx_mmpbsa_path: "gmx_MMPBSA"
+  frames: 100
+
+admet:
+  herg_threshold: 0.5
+  caco2_threshold: -4.5
+  cyp450_threshold: 0.5
