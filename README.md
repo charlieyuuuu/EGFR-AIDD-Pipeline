@@ -91,9 +91,22 @@ Based on virtual screening, MD stability, MM-PBSA thermodynamics, and ADMET pred
 3.  **蛋白结构精修**：在具备商业许可的前提下，可引入 **Rosetta** 对目标蛋白进行全原子结构精修与突变体建模，进一步提升初始结构质量。
 
 ## 🚀 快速运行指南 / Quick Start
-1.  安装依赖环境 / Install dependencies: `pip install -r requirements.txt`
-2.  运行数据清洗与配体准备 / Prepare ligands: `python 01_data_prep.py`
-3.  运行高通量分子对接 / Run docking: `python 02_batch_docking.py`
-4.  训练 QSAR 模型 / Train QSAR model: `python 03_qsar_model.py`
-5.  分析 MD 轨迹并出图 / Analyze MD: `python 04_md_analysis.py`
-6.  ADMET 预测与 MM-PBSA 说明 / ADMET & MM-PBSA: `python 05_admet_mmpbsa.py`
+### 方式一：本地运行（推荐调试用）
+```bash
+pip install -r requirements.txt
+
+# 查看/修改全局配置（靶点、对接盒子、随机森林参数等）
+# configs/config.yaml
+
+# 按阶段运行单步（prep / docking / qsar / md / admet）
+python 06_run_pipeline.py --stage prep
+python 06_run_pipeline.py --stage docking
+python 06_run_pipeline.py --stage qsar
+python 06_run_pipeline.py --stage md
+python 06_run_pipeline.py --stage admet
+
+# 或一键顺序跑完
+python 06_run_pipeline.py --stage all
+
+# 运行最小单元测试
+pytest 07_tests_and_test_basic.py -v
