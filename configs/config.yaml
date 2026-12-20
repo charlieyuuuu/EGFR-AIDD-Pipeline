@@ -1,40 +1,55 @@
-# EGFR-AIDD-Pipeline 全局配置
-# 所有路径均相对于项目根目录
-
 paths:
-  raw_data: "data/raw"
-  processed_data: "data/processed"
+  actives_csv: "P00533_actives.csv"          
+  chembl203_actives_csv: "CHEMBL203_actives.csv"  
+  druglike_csv: "CHEMBL203_druglike.csv"
+  ligands_3d: "ligands_3d"
+  ligands_pdbqt: "ligands_pdbqt"
+  docking_results: "docking_results"
   results: "results"
-  logs: "logs"
 
-docking:
-  vina_path: "vina"
-  exhaustiveness: 8
-  num_modes: 9
-  grid_center: [10.0, 20.0, 30.0]   # TODO: 替换为你 EGFR 实际格点中心
-  grid_size: [20, 20, 20]           # TODO: 替换为你 EGFR 实际格点大小
+data_prep:
+  target_uniprot: "P00533"
+  target_organism: "Homo sapiens"
+  activity_type: "IC50"
+  standard_relation: "="
   max_mw: 500
   max_logp: 5.0
+  max_hbd: 5
+  max_hba: 10
+  max_violations: 1
+  embed_max_mw: 600
+  sample_n: 100
+  random_seed: 42
+
+receptor:
+  pdb: "EGFR.pdb"
+  co_crystal_pdb: "9BY4.pdb"
+  co_crystal_ligand: "Q6K"
+  pdbqt: "EGFR_receptor.pdbqt"
+
+docking:
+  vina_bin: "/home/zxsys/.local/bin/vina"                  
+  vina_split_bin: "vina_split"
+  center_x: 50.62
+  center_y: -0.20
+  center_z: 18.68
+  size_x: 24
+  size_y: 24
+  size_z: 24
+  exhaustiveness: 8
+  cpu: 4
+  timeout: 600
   top_n: 50
 
 qsar:
   n_bits: 2048
   radius: 2
-  n_estimators: 500
+  n_estimators: 100
+  max_depth: 20
+  min_samples_leaf: 3
   random_seed: 42
   test_size: 0.2
 
-md:
-  duration_ns: 100
-  forcefield: "amber14-all"
-  rmsd_selection: "protein and not hydrogen"
-  gpu_acceleration: true
-
-mmpbsa:
-  gmx_mmpbsa_path: "gmx_MMPBSA"
-  frames: 100
-
 admet:
-  herg_threshold: 0.5
-  caco2_threshold: -4.5
-  cyp450_threshold: 0.5
+  top_n: 50
+  cuda_visible_devices: ""
