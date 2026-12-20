@@ -11,6 +11,12 @@ This repository presents an end-to-end AIDD/CADD pipeline for discovering novel 
 *   **分子动力学与热力学 (MD) / Molecular Dynamics:** GROMACS 2018 (GPU 加速/accelerated), acpype (GAFF2 力场/force field), gmx_MMPBSA
 *   **自动化与可视化 / Automation & Visualization:** Linux Shell, Python `subprocess`, Matplotlib, PyMOL
 
+## ⚙️ 工程化与可复现性 / Engineering & Reproducibility
+- **参数外置**：所有靶点、对接盒坐标、QSAR 超参数与阈值统一在 `configs/config.yaml`，更换靶点时只需改配置，无需改脚本。
+- **分段可复现**：`06_run_pipeline.py` 支持 `--stage prep|docking|qsar|md|admet|all`，各阶段独立运行，已存在输出文件会自动跳过，失败可断点续跑。
+- **测试兜底**：`07_tests_and_test_basic.py` 覆盖配置加载与分子指纹维度校验。
+- **容器化**：提供 `Dockerfile`，锁定依赖版本，降低跨机器复现成本。
+
 ## 📂 研发流水线概述 / Pipeline Overview
 1.  **靶点结构选择与准备 / Target Structure Selection**：基于 PDB 数据库对 EGFR 激酶域结构进行系统评估。综合考虑**分辨率（9BY4 为 2.31 Å，满足 ≤ 2.5 Å 的优选标准）**、**共晶配体存在（含非共价抑制剂，明确界定 ATP 结合口袋边界）** 及 **野生型状态（无耐药突变）**，最终选用 **PDB: 9BY4** 用于分子对接，保证了格点设置的准确性与初始结构的可靠性。
     Systematically evaluated EGFR structures from the PDB. Considering **resolution (9BY4 at 2.31 Å)**, the presence of a **co-crystal ligand**, and **wild-type status**, **PDB: 9BY4** was selected to ensure accurate grid box setting.
@@ -68,7 +74,6 @@ Detailed prediction data: [`data/top50_ADMET_evaluated.csv`](data/top50_ADMET_ev
 | **CHEMBL338155** | -10.95 | 0.86 (High Risk) | -5.20 (Excellent) | 0.25 (Slow) | 377.84 |
 
 ## 💡 研发决策与结构优化建议 / Lead Optimization & Prioritization Strategy
-
 综合分子对接打分、MD 动力学稳定性、MM-PBSA 热力学结合力与 ADMET 成药性，我们对候选化合物进行了多维度综合评估：
 Based on virtual screening, MD stability, MM-PBSA thermodynamics, and ADMET predictions, we comprehensively evaluated the candidates:
 
@@ -85,20 +90,25 @@ Based on virtual screening, MD stability, MM-PBSA thermodynamics, and ADMET pred
 *   **改善代谢稳定性**：针对半衰期较短的分子，可通过封闭易代谢位点（如用氟原子取代易氧化的甲基或芳环），提升体内代谢稳定性。
     To mitigate hERG cardiotoxicity and poor metabolism, we suggest introducing hydrophilic groups (e.g., morpholine) via bioisosterism and blocking metabolic hotspots (e.g., fluorination).
 
+## ⚠️ 复现说明与边界 / Reproducibility Notes
+- 大规模输入文件（如 `CHEMBL203_actives.csv`、`ligands_pdbqt/`、`docking_results/`）因体积原因可能未全部随仓库提交；运行前请确认 `prep` 阶段已重新生成或从外部挂载。
+- MD 和 MM-PBSA 依赖 `GROMACS` 与 `gmx_MMPBSA` 的本地安装，不在纯 Python 依赖内；`Dockerfile` 默认仅覆盖 `prep` 阶段用于验证环境，完整 MD 建议在具备 GPU 的 Linux 环境运行。
+- Redocking RMSD = 1.487 Å、QSAR 测试集 R² = 0.682、MM-PBSA ΔG ≈ -37 kcal/mol 均为本仓库在当前配置下跑出的结果，更换随机种子或盒子尺寸可能引起小幅波动。
+
 ## 🔭 后续优化方向 / Future Directions
 1.  **更精确的自由能计算 (FEP/TI)**：当前采用 MM-PBSA 进行快速热力学评估。对于后续确定的同系物先导化合物系列，将引入 **OpenFE** 或 **BindFlow** 等开源工具进行 FEP/TI 计算，以获得更精确的 ΔΔG。
 2.  **生成式分子优化**：以本项目筛选出的高潜力分子为起点，利用 **REINVENT 4** 等强化学习生成模型，结合本项目构建的 **QSAR/ADMET 模型作为多参数奖励函数**，进行骨架装饰与 Linker 设计，实现“生成-评估-优化”的闭环。
 3.  **蛋白结构精修**：在具备商业许可的前提下，可引入 **Rosetta** 对目标蛋白进行全原子结构精修与突变体建模，进一步提升初始结构质量。
 
 ## 🚀 快速运行指南 / Quick Start
-### 方式一：本地运行（推荐调试用）
+
+### 本地运行
 ```bash
 pip install -r requirements.txt
 
-# 查看/修改全局配置（靶点、对接盒子、随机森林参数等）
-# configs/config.yaml
+# 全局配置位于 configs/config.yaml（靶点、对接盒子、QSAR 超参数等）
 
-# 按阶段运行单步（prep / docking / qsar / md / admet）
+# 分段运行单步（prep / docking / qsar / md / admet）
 python 06_run_pipeline.py --stage prep
 python 06_run_pipeline.py --stage docking
 python 06_run_pipeline.py --stage qsar
@@ -109,4 +119,5 @@ python 06_run_pipeline.py --stage admet
 python 06_run_pipeline.py --stage all
 
 # 运行最小单元测试
-pytest 07_tests_and_test_basic.py -v
+pytest 07_tests_and_test_basic.py -
+
